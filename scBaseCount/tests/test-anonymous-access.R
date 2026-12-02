@@ -6,7 +6,8 @@ cells <- jsonlite::fromJSON(notebook, simplifyVector = FALSE)$cells
 
 run_cell <- function(first_line) {
   matches <- Filter(function(cell) {
-    identical(cell$cell_type, "code") && startsWith(cell$source[[1]], first_line)
+    identical(cell$cell_type, "code") && length(cell$source) > 0L &&
+      startsWith(cell$source[[1]], first_line)
   }, cells)
   stopifnot(length(matches) == 1L)
   eval(parse(text = paste(unlist(matches[[1]]$source), collapse = "")), envir = globalenv())
