@@ -10,10 +10,13 @@ from scipy.sparse import csr_matrix
 
 def test_streaming_reads_metadata_without_expression(tmp_path, monkeypatch):
     notebook = Path(__file__).resolve().parents[1] / "virtual-cell-challenge/tutorial-py.ipynb"
-    cells = ["".join(cell["source"]) for cell in json.loads(notebook.read_text())["cells"]]
-    imports = next(source for source in cells if "import gcsfs" in source)
-    heading = next(source for source in cells if source.startswith("### Streaming Data"))
-    streaming = cells[cells.index(heading) + 1]
+    code = [
+        "".join(cell["source"])
+        for cell in json.loads(notebook.read_text())["cells"]
+        if cell["cell_type"] == "code"
+    ]
+    imports = next(source for source in code if "import gcsfs" in source)
+    streaming = next(source for source in code if "with fs.open(train_adata_path" in source)
     source = "\n".join(line.removeprefix("# ") for line in streaming.splitlines())
 
     obs = pd.DataFrame(
